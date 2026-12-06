@@ -303,6 +303,22 @@ h3 { font-family: var(--sans); font-weight: 600; font-size: var(--s1); line-heig
 .toolbox dt { font-family: var(--sans); font-weight: 600; }
 .toolbox dd { margin: 0; }
 
+/* Skills: two columns of progress bars, one tone per bar (cycled) */
+.skills { list-style: none; margin: 0 0 2rem; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem 2.5rem; }
+.skill-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-family: var(--sans); }
+.skill-name { font-weight: 600; }
+.skill-pct { font-size: var(--s-1); color: var(--muted); font-variant-numeric: tabular-nums; }
+.skill-track { height: 8px; margin-top: .45rem; border-radius: 999px; background: var(--rule); overflow: hidden; }
+.skill-fill { display: block; height: 100%; width: var(--level); border-radius: inherit; background: var(--tone, var(--teal)); transition: width 1.1s cubic-bezier(.2,.8,.2,1); }
+.skills.is-waiting .skill-fill { width: 0; }
+.skill:nth-child(2) .skill-fill { transition-delay: .06s; } /* small stagger, left/right pairs */
+.skill[data-tone="0"] { --tone: #1B6F80; }
+.skill[data-tone="1"] { --tone: #F0A202; }
+.skill[data-tone="2"] { --tone: #2C9AB7; }
+.skill[data-tone="3"] { --tone: #0E2830; }
+.skill-tools { margin: .4rem 0 0; font-size: .95rem; color: var(--muted); }
+@media (max-width: 640px) { .skills { grid-template-columns: 1fr; } }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; }

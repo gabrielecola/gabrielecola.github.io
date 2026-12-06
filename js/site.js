@@ -26,6 +26,52 @@
     })
   );
 
+  /* ---------- Skills: single config, rendered as bars ----------
+     level = self-assessed proficiency (0-100). tools = what it covers,
+     shown under the bar so the percentage is backed by concrete stack. */
+  const SKILLS = [
+    { name: "Python",                 level: 90, tools: "pandas, NumPy, scikit-learn" },
+    { name: "Statistics & modelling", level: 90, tools: "inference, GLMs, Bayesian methods" },
+    { name: "Machine learning",       level: 85, tools: "scikit-learn, MLflow" },
+    { name: "SQL",                    level: 80, tools: "BigQuery" },
+    { name: "GenAI & RAG",            level: 75, tools: "LangChain, Hugging Face" },
+    { name: "Deep learning",          level: 70, tools: "PyTorch, Keras" },
+    { name: "R",                      level: 75, tools: "tidyverse, Stan" },
+    { name: "Graph databases",        level: 70, tools: "Neo4j, Cypher" },
+    { name: "Apps & deployment",      level: 70, tools: "Streamlit, Docker" },
+    { name: "Version control",        level: 80, tools: "Git, GitHub" },
+  ];
+  const skillList = document.getElementById("skill-list");
+  if (skillList) {
+    // text is set via textContent, never as markup
+    SKILLS.forEach((sk, i) => {
+      const li = document.createElement("li");
+      li.className = "skill";
+      li.style.setProperty("--level", sk.level + "%");
+      li.dataset.tone = String(i % 4);
+      li.innerHTML = '<div class="skill-head"><span class="skill-name"></span><span class="skill-pct"></span></div>' +
+        '<div class="skill-track" role="progressbar" aria-valuemin="0" aria-valuemax="100"><span class="skill-fill"></span></div>' +
+        '<p class="skill-tools"></p>';
+      li.querySelector(".skill-name").textContent = sk.name;
+      li.querySelector(".skill-pct").textContent = sk.level + "%";
+      li.querySelector(".skill-tools").textContent = sk.tools;
+      const track = li.querySelector(".skill-track");
+      track.setAttribute("aria-valuenow", sk.level);
+      track.setAttribute("aria-label", sk.name);
+      skillList.appendChild(li);
+    });
+    // bars fill from 0 to their level the first time the list is seen
+    if (!reduceMotion && "IntersectionObserver" in window) {
+      skillList.classList.add("is-waiting");
+      const skillIO = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        skillList.classList.remove("is-waiting");
+        skillIO.disconnect();
+      }, { threshold: 0.25 });
+      skillIO.observe(skillList);
+    }
+  }
+
   const year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
 

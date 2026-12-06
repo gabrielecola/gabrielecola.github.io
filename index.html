@@ -31,6 +31,7 @@
         <li><a href="#work">Work</a></li>
         <li><a href="#research">Research</a></li>
         <li><a href="#projects">Projects</a></li>
+        <li><a href="#skills">Skills</a></li>
       </ul>
     </nav>
   </header>
@@ -222,15 +223,14 @@
       </div>
     </section>
 
-    <!-- ============ TOOLBOX ============ -->
-    <section class="block" id="toolbox">
-      <h2 class="block-title">Toolbox</h2>
+    <!-- ============ SKILLS ============
+         Progress bars, two columns. The list itself lives in one config
+         array (SKILLS in js/site.js): edit names and levels there. -->
+    <section class="block" id="skills">
+      <h2 class="block-title">Skills</h2>
       <div class="block-body">
-        <dl class="toolbox">
-          <div><dt>Languages</dt><dd>Python, R, SQL</dd></div>
-          <div><dt>Databases</dt><dd>BigQuery, Neo4j</dd></div>
-          <div><dt>Libraries</dt><dd>LangChain, Keras, PyTorch, MLflow, scikit-learn, pandas, NumPy, seaborn</dd></div>
-          <div><dt>Tools &amp; infra</dt><dd>Git, Docker, Hugging Face, Streamlit</dd></div>
+        <ul class="skills" id="skill-list" aria-label="Skill levels"></ul>
+        <dl class="toolbox skills-extra">
           <div><dt>Certification</dt><dd>Microsoft Certified: Azure AI Fundamentals (AI-900)</dd></div>
           <div><dt>Spoken</dt><dd>Italian (native), English (C1)</dd></div>
         </dl>
