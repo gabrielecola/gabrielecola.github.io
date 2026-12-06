@@ -36,24 +36,40 @@
     </nav>
   </header>
 
-  <!-- ============ HERO: interactive transaction network ============ -->
+  <!-- ============ HERO ============
+       Left: name and intro. Right: a profile card that tilts in 3D with the pointer;
+       its top panel holds a rotating 3D transaction network (canvas). -->
   <section class="hero" id="top">
-    <canvas id="network" aria-hidden="true"></canvas>
-    <div class="hero-inner">
-      <h1 class="hero-name">Gabriele<br />Cola</h1>
-      <p class="hero-lede">
-        Data scientist in Milan. I build models that help banks spot money laundering,
-        and GenAI tools that answer questions over their documents.
-      </p>
-      <div class="hero-actions">
-        <a class="btn btn-solid" href="mailto:gabrielecola44@gmail.com">Email me</a>
-        <a class="btn btn-line" href="assets/pdf/CV_2.pdf" target="_blank" rel="noopener">Download CV</a>
+    <div class="hero-grid">
+      <div class="hero-text">
+        <h1 class="hero-name">Gabriele<br />Cola</h1>
+        <p class="hero-lede">
+          Data scientist in Milan. I build models that help banks spot money laundering,
+          and GenAI tools that answer questions over their documents.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-solid magnetic" href="mailto:gabrielecola44@gmail.com">Email me</a>
+          <a class="btn btn-line magnetic" href="assets/pdf/CV_2.pdf" target="_blank" rel="noopener">Download CV</a>
+        </div>
+      </div>
+
+      <div class="card-stage">
+        <article class="id-card" id="id-card">
+          <div class="id-top">
+            <canvas id="network" aria-label="A rotating 3D transaction network. An amber ring of accounts passes money in a loop, the pattern an anti-money-laundering model would flag." role="img"></canvas>
+            <span class="id-badge"><span class="dot" aria-hidden="true"></span>Flagged: a round-tripping loop</span>
+            <span class="id-mono" aria-hidden="true">GC</span>
+          </div>
+          <dl class="id-rows">
+            <div><dt>Latest</dt><dd>Data Scientist, Protiviti</dd></div>
+            <div><dt>Education</dt><dd>MSc Data Analytics, Università Cattolica</dd></div>
+            <div><dt>Research</dt><dd>Journal of Manufacturing Systems, 2023</dd></div>
+            <div><dt>Core stack</dt><dd>Python, LangChain, Neo4j, PyTorch</dd></div>
+          </dl>
+        </article>
+        <p class="card-hint">Move over the card, or drag the network to turn it.</p>
       </div>
     </div>
-    <p class="hero-caption">
-      <span class="dot" aria-hidden="true"></span>
-      A synthetic transaction network. Amber nodes are the accounts a monitoring model would flag. Hover or drag across it to explore.
-    </p>
   </section>
 
   <main id="main">
@@ -135,7 +151,7 @@
     <section class="block" id="research">
       <h2 class="block-title">Research</h2>
       <div class="block-body">
-        <article class="paper">
+        <article class="paper tilt">
           <p class="paper-venue">De Giorgio, A., Cola, G., Lihui, W. Journal of Manufacturing Systems 71, 620–644 (2023)</p>
           <h3 class="paper-title">
             <a href="https://www.sciencedirect.com/science/article/pii/S0278612523002157" target="_blank" rel="noopener">Systematic review of class imbalance problems in manufacturing</a>
@@ -165,37 +181,37 @@
         </div>
 
         <ul class="projects" id="project-list">
-          <li class="project" data-tags="ml">
+          <li class="project tilt" data-tags="ml">
             <h3><a href="https://github.com/gabrielecola/NYC_Taxi" target="_blank" rel="noopener">NYC taxi fare prediction</a></h3>
             <p>End-to-end pipeline on the BigQuery public taxi data: seven regressors and a voting ensemble, every run tracked in MLflow.</p>
             <p class="tools">Python, BigQuery, XGBoost, MLflow</p>
           </li>
-          <li class="project" data-tags="ml stats">
+          <li class="project tilt" data-tags="ml stats">
             <h3><a href="https://github.com/gabrielecola/Imbalance_classification_problem" target="_blank" rel="noopener">The imbalance problem in classification</a></h3>
             <p>My bachelor's thesis: oversampling, undersampling and cost-sensitive learning compared on skewed classes.</p>
             <p class="tools">R, R Markdown, LaTeX</p>
           </li>
-          <li class="project" data-tags="dl">
+          <li class="project tilt" data-tags="dl">
             <h3><a href="https://github.com/gabrielecola/Named-Entity-Recognition" target="_blank" rel="noopener">Named entity recognition on GUM</a></h3>
             <p>BERT and BiLSTM taggers on the Georgetown University Multilayer corpus, plus topic modelling with LDA and NMF.</p>
             <p class="tools">PyTorch, Keras, spaCy, NLTK</p>
           </li>
-          <li class="project" data-tags="dl">
+          <li class="project tilt" data-tags="dl">
             <h3><a href="https://github.com/gabrielecola/Blood-Cells-Cancer" target="_blank" rel="noopener">Blood cell cancer classification</a></h3>
             <p>AlexNet and VGG-16 trained to tell one benign cell type from three malignant ones.</p>
             <p class="tools">PyTorch, scikit-learn, seaborn</p>
           </li>
-          <li class="project" data-tags="stats">
+          <li class="project tilt" data-tags="stats">
             <h3><a href="https://github.com/gabrielecola/BayesianApproach_CO2" target="_blank" rel="noopener">A Bayesian look at CO₂ emissions</a></h3>
             <p>Linear, Poisson and hierarchical Bayesian models of how cylinders, engine size and transmission drive emissions.</p>
             <p class="tools">Stan, JAGS, R</p>
           </li>
-          <li class="project" data-tags="stats">
+          <li class="project tilt" data-tags="stats">
             <h3><a href="https://github.com/gabrielecola/GLM_BikeSharing" target="_blank" rel="noopener">Bike sharing demand with GLMs</a></h3>
             <p>Poisson and negative binomial regression of daily rentals against temperature and weather.</p>
             <p class="tools">R, tidyverse</p>
           </li>
-          <li class="project" data-tags="graphs">
+          <li class="project tilt" data-tags="graphs">
             <h3><a href="https://github.com/gabrielecola/Bitcoin_Network" target="_blank" rel="noopener">Communities in the Bitcoin network</a></h3>
             <p>Walktrap community detection on a directed graph of Bitcoin transactions.</p>
             <p class="tools">R, igraph, ggplot2</p>

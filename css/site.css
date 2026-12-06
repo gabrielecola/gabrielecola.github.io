@@ -75,35 +75,37 @@ a:hover { text-decoration-thickness: 2px; }
   .nav ul li:nth-child(n+3):not(:last-child) { display: none; }
 }
 
-/* ---------------- HERO ---------------- */
+/* ---------------- HERO ----------------
+   Two columns: text on the left, a 3D profile card on the right.
+   The card lives in a perspective "stage"; JS sets --rx/--ry from the pointer,
+   and inner layers sit at different translateZ depths so they separate in 3D. */
 .hero {
   position: relative;
   min-height: 100svh;
-  background: var(--ink);
+  background:
+    radial-gradient(60rem 40rem at 78% 40%, rgba(27,111,128,.35), transparent 60%),
+    var(--ink);
   color: #fff;
   overflow: hidden;
-  display: flex; flex-direction: column; justify-content: flex-end;
-  padding: 7rem var(--gutter) 2rem;
+  display: flex; align-items: center;
+  padding: 7rem var(--gutter) 4rem;
 }
-#network { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* soft fade so the name stays legible over the graph */
-.hero::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
-  background: linear-gradient(90deg, rgba(14,40,48,.92) 0%, rgba(14,40,48,.55) 45%, rgba(14,40,48,0) 75%);
+.hero-grid {
+  position: relative; z-index: 2;
+  width: 100%; max-width: var(--max); margin: 0 auto;
+  display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center;
 }
-.hero-inner { position: relative; z-index: 2; max-width: var(--max); width: 100%; margin: 0 auto; pointer-events: none; }
-.hero-inner a { pointer-events: auto; }
 .hero-name {
   font-family: var(--sans);
   font-weight: 800;
-  font-size: clamp(3.6rem, 13vw, 10.5rem);
+  font-size: clamp(3.4rem, 9vw, 8rem);
   line-height: .86;
   letter-spacing: -0.045em;
   margin: 0 0 1.75rem;
 }
 .hero-lede {
   font-family: var(--serif);
-  font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+  font-size: clamp(1.15rem, 1.9vw, 1.45rem);
   line-height: 1.45;
   max-width: 32ch;
   margin: 0 0 2rem;
@@ -111,22 +113,80 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 .btn {
+  display: inline-block;
   font-family: var(--sans); font-weight: 600; font-size: .98rem;
   padding: .8rem 1.3rem; border-radius: 999px; text-decoration: none;
-  transition: background-color .2s ease, color .2s ease;
+  transition: background-color .2s ease, color .2s ease, transform .25s cubic-bezier(.2,.8,.2,1);
 }
 .btn-solid { background: #fff; color: var(--ink); }
 .btn-solid:hover { background: var(--signal); }
 .btn-line { color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.55); }
 .btn-line:hover { box-shadow: inset 0 0 0 1.5px #fff; background: rgba(255,255,255,.06); }
+.dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; background: var(--signal); flex: none; }
 
-.hero-caption {
-  position: relative; z-index: 2;
-  max-width: var(--max); width: 100%; margin: 4rem auto 0;
-  font-family: var(--sans); font-size: var(--s-1); color: var(--mist);
-  display: flex; gap: .6rem; align-items: baseline;
+/* the 3D card */
+.card-stage { perspective: 1100px; display: grid; justify-items: center; gap: 1rem; }
+.id-card {
+  --rx: 0deg; --ry: 0deg;
+  position: relative;
+  width: min(100%, 27rem);
+  border-radius: 22px;
+  background: var(--paper);
+  color: var(--ink);
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform .5s cubic-bezier(.2,.8,.2,1);
+  box-shadow: 0 40px 80px -30px rgba(0,0,0,.6), 0 18px 30px -18px rgba(0,0,0,.5);
+  will-change: transform;
 }
-.hero-caption .dot { width: .6rem; height: .6rem; border-radius: 50%; background: var(--signal); flex: none; transform: translateY(1px); }
+.id-card.is-live { transition: transform .08s linear; }
+.id-top {
+  position: relative;
+  height: 17rem;
+  border-radius: 22px 22px 0 0;
+  background: radial-gradient(circle at 70% 30%, #1d4a55, #0b2128 70%);
+  overflow: hidden;
+  transform: translateZ(18px);
+}
+#network { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+#network:active { cursor: grabbing; }
+.id-badge {
+  position: absolute; left: 1rem; top: 1rem;
+  display: inline-flex; align-items: center; gap: .5rem;
+  font-family: var(--sans); font-size: .8rem; font-weight: 500; color: #fff;
+  background: rgba(255,255,255,.1); backdrop-filter: blur(6px);
+  padding: .4rem .75rem; border-radius: 999px;
+  transform: translateZ(30px);
+  pointer-events: none;
+}
+.id-mono {
+  position: absolute; left: 1.1rem; bottom: .2rem;
+  font-family: var(--sans); font-weight: 800; font-size: 4.6rem; letter-spacing: -0.06em; line-height: 1;
+  color: rgba(255,255,255,.92);
+  pointer-events: none;
+}
+.id-rows { margin: 0; padding: .6rem 1.4rem 1.2rem; transform: translateZ(10px); }
+.id-rows > div { display: grid; grid-template-columns: 6.5rem 1fr; gap: .75rem; padding: .7rem 0; border-bottom: 1px solid var(--rule); }
+.id-rows > div:last-child { border-bottom: 0; }
+.id-rows dt { font-family: var(--sans); font-size: .85rem; color: var(--muted); }
+.id-rows dd { margin: 0; font-family: var(--sans); font-weight: 600; font-size: .92rem; }
+.card-hint { font-family: var(--sans); font-size: var(--s-1); color: var(--mist); margin: 0; }
+
+/* soft light that follows the pointer across the hero */
+.glow {
+  position: absolute; left: 0; top: 0; width: 34rem; height: 34rem; z-index: 1;
+  border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(157,188,194,.14), transparent 60%);
+  transform: translate3d(-50%, -50%, 0);
+  opacity: 0; transition: opacity .3s ease;
+}
+.hero:hover .glow { opacity: 1; }
+
+@media (max-width: 900px) {
+  .hero { padding-top: 6rem; }
+  .hero-grid { grid-template-columns: 1fr; }
+  .id-top { height: 14rem; }
+}
 
 /* ---------------- CONTENT BLOCKS ----------------
    Two-column grid: section name on the left (sticky),
@@ -193,18 +253,36 @@ h3 { font-family: var(--sans); font-weight: 600; font-size: var(--s1); line-heig
 .chip:hover { border-color: var(--ink); }
 .chip[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); box-shadow: inset 0 -3px 0 var(--signal); }
 
-.projects { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.projects { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .project {
-  display: grid; grid-template-columns: 1fr 1.25fr; gap: .4rem 2rem;
-  padding: 1.35rem 0; border-bottom: 1px solid var(--rule);
+  display: flex; flex-direction: column; gap: .55rem;
+  padding: 1.35rem 1.4rem 1.25rem;
+  background: #fff; border: 1px solid var(--rule); border-radius: 16px;
 }
 .project[hidden] { display: none; }
-.project h3 { font-size: 1.15rem; grid-row: span 2; }
+.project h3 { font-size: 1.12rem; }
 .project h3 a { color: var(--ink); text-decoration: none; }
-.project h3 a:hover { color: var(--teal); text-decoration: underline; }
+/* whole card is clickable through the title link */
+.project h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.project:hover h3 a { color: var(--teal); }
 .project p { margin: 0; }
-.project .tools { font-family: var(--sans); font-size: var(--s-1); color: var(--muted); }
-@media (max-width: 760px) { .project { grid-template-columns: 1fr; } .project h3 { grid-row: auto; } }
+.project .tools { margin-top: auto; padding-top: .4rem; font-family: var(--sans); font-size: var(--s-1); color: var(--muted); }
+@media (max-width: 760px) { .projects { grid-template-columns: 1fr; } }
+
+/* 3D tilt for cards: JS sets --rx/--ry while the pointer is over them */
+.tilt {
+  --rx: 0deg; --ry: 0deg;
+  position: relative;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease;
+  will-change: transform;
+}
+.tilt.is-live { transition: transform .08s linear, box-shadow .3s ease; box-shadow: 0 24px 40px -24px rgba(14,40,48,.45); }
+.paper.tilt { padding: 1.5rem 1.6rem; background: #fff; border: 1px solid var(--rule); border-radius: 16px; }
+
+/* cards rise into place in 3D the first time they scroll into view */
+.reveal { opacity: 0; transform: perspective(900px) rotateX(14deg) translateY(24px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.8,.2,1); }
+.reveal.is-in { opacity: 1; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
 
 /* Toolbox */
 .toolbox { margin: 0; }
@@ -225,5 +303,7 @@ h3 { font-family: var(--sans); font-weight: 600; font-size: var(--s1); line-heig
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; }
+  .glow { display: none; }
   * { transition: none !important; }
 }
