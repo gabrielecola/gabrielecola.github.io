@@ -13,6 +13,134 @@
     }).observe(hero);
   }
 
+  /* ---------- Projects: single config, rendered as cards ----------
+     Each card: generated cover, title, tool chips, description, link.
+     tags drive the filter buttons; cover picks the illustration. */
+  const PROJECTS = [
+    { title: "NYC taxi fare prediction", url: "https://github.com/gabrielecola/NYC_Taxi", tags: "ml", cover: "taxi",
+      tools: ["Python", "BigQuery", "XGBoost", "MLflow", "scikit-learn"],
+      desc: "End-to-end pipeline on the BigQuery public taxi data: seven regressors and a voting ensemble, every run tracked in MLflow." },
+    { title: "The imbalance problem in classification", url: "https://github.com/gabrielecola/Imbalance_classification_problem", tags: "ml stats", cover: "imbalance",
+      tools: ["R", "R Markdown", "LaTeX"],
+      desc: "Bachelor's thesis comparing oversampling, undersampling and cost-sensitive learning when one class is rare." },
+    { title: "Named entity recognition", url: "https://github.com/gabrielecola/Named-Entity-Recognition", tags: "dl", cover: "ner",
+      tools: ["Keras", "PyTorch", "spaCy", "NLTK", "scikit-learn", "pandas"],
+      desc: "A BiLSTM tagger on the Georgetown University Multilayer corpus (GUM), plus topic modelling with LDA." },
+    { title: "Blood cell cancer classification", url: "https://github.com/gabrielecola/Blood-Cells-Cancer", tags: "dl", cover: "cells",
+      tools: ["PyTorch", "scikit-learn", "pandas"],
+      desc: "AlexNet and VGG-16 trained to tell four cell types apart: one benign, three malignant." },
+    { title: "A Bayesian approach to CO₂ emissions", url: "https://github.com/gabrielecola/BayesianApproach_CO2", tags: "stats", cover: "bayes",
+      tools: ["Stan", "JAGS", "Linear regression", "Poisson regression", "Hierarchical model", "R Markdown"],
+      desc: "How cylinders, engine size and transmission drive emissions, with linear, Poisson and hierarchical Bayesian models." },
+    { title: "Communities in the Bitcoin network", url: "https://github.com/gabrielecola/Bitcoin_Network", tags: "graphs", cover: "network",
+      tools: ["igraph", "ggplot2", "R Markdown", "Git"],
+      desc: "Walktrap community detection on the directed graph of Bitcoin transactions." },
+    { title: "Bike sharing demand with GLMs", url: "https://github.com/gabrielecola/GLM_BikeSharing", tags: "stats", cover: "bikes",
+      tools: ["Poisson regression", "Negative binomial", "tidyverse", "R Markdown"],
+      desc: "How temperature and weather change daily rentals, modelled with count-data GLMs." },
+  ];
+
+  /* Covers are small SVG illustrations drawn from the project's own idea,
+     in the site palette. A seeded PRNG keeps each cover identical on every visit. */
+  const COVER = (() => {
+    const W = 400, H = 160, INK = "#0E2830", TEAL = "#2C9AB7", MIST = "#9DBCC2", AMB = "#F0A202";
+    const rng = (seed) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+    const wrap = (body, bg = INK) =>
+      `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="${W}" height="${H}" fill="${bg}"/>${body}</svg>`;
+    const gauss = (r) => { let u = 0; for (let i = 0; i < 6; i++) u += r(); return u / 6 - 0.5; };
+    return {
+      // street grid with fares as dots; amber = the expensive trips
+      taxi() {
+        const r = rng(3); let g = "";
+        for (let x = 20; x < W; x += 34) g += `<line x1="${x}" y1="0" x2="${x - 40}" y2="${H}" stroke="${MIST}" stroke-opacity=".18"/>`;
+        for (let y = 14; y < H; y += 22) g += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="${MIST}" stroke-opacity=".18"/>`;
+        for (let i = 0; i < 70; i++) { const hot = r() < .15; g += `<circle cx="${(r() * W).toFixed(1)}" cy="${(r() * H).toFixed(1)}" r="${hot ? 3.4 : 2.2}" fill="${hot ? AMB : TEAL}" fill-opacity="${hot ? 1 : .8}"/>`; }
+        return wrap(g);
+      },
+      // a large majority class and a handful of minority points
+      imbalance() {
+        const r = rng(5); let g = "";
+        for (let i = 0; i < 260; i++) g += `<circle cx="${(W * .42 + gauss(r) * 420).toFixed(1)}" cy="${(H * .5 + gauss(r) * 190).toFixed(1)}" r="2.3" fill="${TEAL}" fill-opacity=".75"/>`;
+        for (let i = 0; i < 12; i++) g += `<circle cx="${(W * .78 + gauss(r) * 120).toFixed(1)}" cy="${(H * .62 + gauss(r) * 90).toFixed(1)}" r="3.6" fill="${AMB}"/>`;
+        return wrap(g);
+      },
+      // lines of text with highlighted entities, like a NER output
+      ner() {
+        const r = rng(9); let g = ""; const tones = [AMB, TEAL, "#E4EEEF"];
+        for (let y = 22; y < H; y += 24) {
+          let x = 18;
+          while (x < W - 30) {
+            const w = 14 + r() * 46, ent = r() < .18;
+            g += ent
+              ? `<rect x="${x}" y="${y - 9}" width="${w + 10}" height="16" rx="4" fill="${tones[Math.floor(r() * 3)]}" fill-opacity=".9"/>`
+              : `<rect x="${x}" y="${y - 3}" width="${w}" height="5" rx="2.5" fill="${MIST}" fill-opacity=".35"/>`;
+            x += w + (ent ? 18 : 8);
+          }
+        }
+        return wrap(g);
+      },
+      // cells under a microscope; a few malignant ones in amber
+      cells() {
+        const r = rng(13); let g = "";
+        for (let i = 0; i < 34; i++) {
+          const x = r() * W, y = r() * H, rad = 12 + r() * 16, bad = r() < .2;
+          g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(1)}" fill="${bad ? AMB : TEAL}" fill-opacity="${bad ? .85 : .35}" stroke="${bad ? AMB : MIST}" stroke-opacity=".6"/>`;
+          if (bad) g += `<circle cx="${(x + 3).toFixed(1)}" cy="${(y - 2).toFixed(1)}" r="${(rad * .45).toFixed(1)}" fill="${INK}" fill-opacity=".45"/>`;
+        }
+        return wrap(g, "#123640");
+      },
+      // prior (wide) updated into a posterior (narrow)
+      bayes() {
+        const curve = (mu, sd, amp) => {
+          let d = `M0 ${H}`;
+          for (let x = 0; x <= W; x += 4) d += ` L${x} ${(H - 8 - amp * Math.exp(-(((x - mu) / sd) ** 2) / 2)).toFixed(1)}`;
+          return d + ` L${W} ${H} Z`;
+        };
+        return wrap(`<path d="${curve(170, 85, 60)}" fill="${MIST}" fill-opacity=".22" stroke="${MIST}" stroke-opacity=".7"/>` +
+          `<path d="${curve(245, 26, 120)}" fill="${AMB}" fill-opacity=".85"/>` +
+          `<line x1="245" y1="20" x2="245" y2="${H}" stroke="${INK}" stroke-dasharray="3 4" stroke-opacity=".6"/>`);
+      },
+      // communities in a transaction graph
+      network() {
+        const r = rng(21); const hubs = [[90, 70, TEAL], [220, 95, AMB], [330, 60, MIST]]; const pts = [];
+        hubs.forEach(([hx, hy, c]) => { for (let i = 0; i < 16; i++) pts.push([hx + gauss(r) * 360, hy + gauss(r) * 300, c]); });
+        let g = "";
+        pts.forEach((p, i) => pts.forEach((q, k) => {
+          if (k <= i) return;
+          const d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+          if (d < (p[2] === q[2] ? 46 : 34)) g += `<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="${p[2] === q[2] ? p[2] : MIST}" stroke-opacity=".45"/>`;
+        }));
+        pts.forEach((p) => (g += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.2" fill="${p[2]}"/>`));
+        return wrap(g);
+      },
+      // daily rental counts as bars with a fitted curve over them
+      bikes() {
+        const r = rng(31); let g = ""; const n = 36, bw = W / n; let d = "";
+        for (let i = 0; i < n; i++) {
+          const fit = 30 + 90 * Math.sin((i / (n - 1)) * Math.PI) ** 1.4, h = Math.max(6, fit + gauss(r) * 70);
+          g += `<rect x="${(i * bw + 2).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${TEAL}" fill-opacity=".55"/>`;
+          d += `${i ? "L" : "M"}${(i * bw + bw / 2).toFixed(1)} ${(H - fit).toFixed(1)} `;
+        }
+        return wrap(g + `<path d="${d}" fill="none" stroke="${AMB}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`);
+      },
+    };
+  })();
+
+  const projectList = document.getElementById("project-list");
+  if (projectList) {
+    const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    projectList.innerHTML = PROJECTS.map((p) => `
+      <li class="project tilt" data-tags="${esc(p.tags)}">
+        <div class="project-cover">${(COVER[p.cover] || COVER.network)()}</div>
+        <div class="project-body">
+          <h3><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a></h3>
+          <ul class="tags" aria-label="Tools">${p.tools.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+          <p class="project-desc">${esc(p.desc)}</p>
+          <span class="project-more" aria-hidden="true">View on GitHub</span>
+        </div>
+      </li>`).join("");
+  }
+
   /* ---------- Project filters ---------- */
   const chips = document.querySelectorAll(".chip");
   const projects = document.querySelectorAll(".project");
