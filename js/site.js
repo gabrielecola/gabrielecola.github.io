@@ -200,6 +200,34 @@
     }
   }
 
+  /* ---------- Google Scholar citation banner ----------
+     Reads the JSON a GitHub Action refreshes every day. raw.githubusercontent.com
+     first, so a new count shows without waiting for a Pages rebuild; the copy
+     served with the site is the fallback. The HTML already holds the last known
+     values, so nothing breaks if both requests fail. */
+  (async () => {
+    const box = document.getElementById("cite-banner");
+    if (!box) return;
+    const sources = [
+      "https://raw.githubusercontent.com/gabrielecola/gabrielecola.github.io/main/assets/data/scholar.json",
+      "assets/data/scholar.json",
+    ];
+    for (const url of sources) {
+      try {
+        const r = await fetch(url, { cache: "no-cache" });
+        if (!r.ok) continue;
+        const d = await r.json();
+        if (!Number.isFinite(d.citations)) continue;
+        document.getElementById("cite-count").textContent = d.citations;
+        document.getElementById("cite-h").textContent = d.h_index;
+        const t = document.getElementById("cite-date");
+        t.dateTime = d.updated;
+        t.textContent = new Date(d.updated + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+        return;
+      } catch (_) { /* try the next source */ }
+    }
+  })();
+
   const year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
 

@@ -255,6 +255,18 @@ h3 { font-family: var(--sans); font-weight: 600; font-size: var(--s1); line-heig
 .paper-title a:hover { background-size: 100% 2px; }
 .links { display: flex; flex-wrap: wrap; gap: 1.25rem; margin: 1rem 0 0; font-family: var(--sans); font-size: .95rem; }
 
+/* Citation banner under the paper */
+.cite-banner {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem;
+  margin-top: .9rem; padding: .5rem .95rem;
+  font-family: var(--sans); font-size: .9rem; color: var(--ink); text-decoration: none;
+  background: #fff; border: 1px solid var(--rule); border-radius: 999px;
+}
+.cite-banner:hover { border-color: var(--teal); }
+.cite-banner svg { width: 1rem; height: 1rem; fill: var(--teal); flex: none; }
+.cite-banner strong { font-weight: 800; color: var(--teal); font-variant-numeric: tabular-nums; }
+.cite-meta { color: var(--muted); font-size: .82rem; }
+
 /* Projects */
 .filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; }
 .chip {
