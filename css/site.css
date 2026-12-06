@@ -307,3 +307,6 @@ h3 { font-family: var(--sans); font-weight: 600; font-size: var(--s1); line-heig
   .glow { display: none; }
   * { transition: none !important; }
 }
+
+/* Education: bold "Thesis:" / "Coursework:" labels on their own lines */
+.note strong { font-family: var(--sans); font-weight: 600; color: var(--ink); }
